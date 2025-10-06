@@ -8,7 +8,7 @@ export async function GET(req: Request) {
   const city = searchParams.get('city') || undefined;
   const bounds = searchParams.get('bounds');
 
-  let where: any = {};
+  const where: any = {};
   if (city) where.city = city;
   if (q) {
     where.OR = [

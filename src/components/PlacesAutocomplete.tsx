@@ -17,7 +17,7 @@ export default function PlacesAutocomplete({ onSelect, initial }: { onSelect: (p
     const start = () => init();
     
     // Check if Google Maps is already loaded
-    if (typeof google !== 'undefined' && google.maps) {
+    if (typeof window !== 'undefined' && (window as any).google?.maps) {
       start();
       return;
     }
@@ -39,13 +39,15 @@ export default function PlacesAutocomplete({ onSelect, initial }: { onSelect: (p
     document.head.appendChild(s);
 
     function init() {
-      if (!inputRef.current) return;
+      const google = (window as any).google;
+      if (!google?.maps || !inputRef.current) return;
+      
       const ac = new google.maps.places.Autocomplete(inputRef.current!, { fields: ['name', 'formatted_address', 'geometry', 'address_components'] });
       ac.addListener('place_changed', () => {
         const place = ac.getPlace();
         const loc = place.geometry?.location;
         if (!place || !loc) return;
-        const cityComp = (place.address_components || []).find(c => c.types.includes('locality') || c.types.includes('postal_town'));
+        const cityComp = (place.address_components || []).find((c: any) => c.types.includes('locality') || c.types.includes('postal_town'));
         const city = (cityComp?.long_name) || '';
         // Round to 6 decimal places for database compatibility
         const roundTo6 = (num: number) => Math.round(num * 1000000) / 1000000;

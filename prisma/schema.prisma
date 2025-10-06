@@ -7,17 +7,45 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum UserRole {
+  attendee
+  organizer
+  admin
+}
+
+enum EventStatus {
+  draft
+  published
+  rejected
+}
+
+enum FlagStatus {
+  open
+  resolved
+}
+
+enum FlagReason {
+  inappropriate
+  spam
+  duplicate
+  other
+}
+
 model User {
   id           String   @id @default(cuid())
   name         String?
   email        String?  @unique
   emailVerified DateTime?
   image        String?
+  passwordHash String?
+  role         UserRole @default(attendee)
   accounts     Account[]
   sessions     Session[]
   saves        Save[]
   rsvps        RSVP[]
   organizers   Organizer[] @relation("OwnerOrganizers")
+  resetTokens  PasswordResetToken[]
+  flags        Flag[]   @relation("FlagsByUser")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
@@ -95,16 +123,19 @@ model Event {
   audience  String
   ticketsUrl String?
   popularityScore Int @default(0)
+  status    EventStatus @default(published)
   organizerId String
   organizer  Organizer @relation(fields: [organizerId], references: [id], onDelete: Cascade)
   venueId   String
   venue     Venue   @relation(fields: [venueId], references: [id])
   rsvps     RSVP[]
   saves     Save[]
+  flags     Flag[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([category])
   @@index([startTs])
+  @@index([status])
 }
 
 model RSVP {
@@ -124,4 +155,26 @@ model Save {
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   event   Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
   @@unique([userId, eventId])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expires   DateTime
+  createdAt DateTime @default(now())
+}
+
+model Flag {
+  id        String     @id @default(cuid())
+  eventId   String
+  event     Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?      @relation("FlagsByUser", fields: [userId], references: [id])
+  reason    FlagReason
+  detail    String?
+  status    FlagStatus @default(open)
+  createdAt DateTime   @default(now())
+  resolvedAt DateTime?
 }

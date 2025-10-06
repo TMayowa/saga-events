@@ -1,0 +1,31 @@
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+async function main() {
+  const email = process.env.DEFAULT_ADMIN_EMAIL;
+  
+  if (!email) {
+    console.log('⚠️  No DEFAULT_ADMIN_EMAIL set. Skipping admin seed.');
+    return;
+  }
+
+  const user = await prisma.user.upsert({
+    where: { email },
+    update: { role: 'admin' },
+    create: {
+      email,
+      role: 'admin',
+      name: 'Admin User',
+    },
+  });
+
+  console.log('✅ Admin user created/updated:', user.email, '- Role:', user.role);
+}
+
+main()
+  .then(() => process.exit(0))
+  .catch((e) => {
+    console.error('❌ Error seeding admin:', e);
+    process.exit(1);
+  });

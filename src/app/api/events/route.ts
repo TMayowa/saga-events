@@ -9,7 +9,7 @@ export async function GET(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   const { city, q, category, free, dateFrom, dateTo } = parsed.data;
 
-  const where: any = {};
+  const where: any = { status: 'published' }; // Only show published events to public
   if (city) where.venue = { city };
   if (category) where.category = category;
   if (free === 'true') where.isFree = true;
@@ -26,11 +26,16 @@ export async function POST(req: Request) {
     const { EventCreateSchema } = await import('@/lib/validators');
     const parsed = EventCreateSchema.parse(body);
 
-    const venue = await prisma.venue.upsert({
-      where: { address: parsed.venue.address },
-      create: { ...parsed.venue, images: '' },
-      update: { name: parsed.venue.name, city: parsed.venue.city, lat: parsed.venue.lat, lng: parsed.venue.lng }
+    // Find existing venue or create new one
+    let venue = await prisma.venue.findFirst({
+      where: { address: parsed.venue.address, city: parsed.venue.city }
     });
+    
+    if (!venue) {
+      venue = await prisma.venue.create({
+        data: { ...parsed.venue, images: '' }
+      });
+    }
 
     const organizer = await prisma.organizer.findUnique({ where: { slug: parsed.organizerSlug } });
     if (!organizer) return NextResponse.json({ error: 'Organizer not found' }, { status: 404 });
@@ -48,6 +53,7 @@ export async function POST(req: Request) {
       language: parsed.language,
       audience: parsed.audience.join(','),
       ticketsUrl: parsed.ticketsUrl,
+      status: 'draft', // New events start as draft, need admin approval
       organizerId: organizer.id,
       venueId: venue.id
     }});

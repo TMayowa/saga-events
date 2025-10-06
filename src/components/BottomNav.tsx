@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { Map, Compass, CalendarCheck2, Bookmark, User } from 'lucide-react';
+import { ReactNode } from 'react';
 
 export default function BottomNav({ active }: { active: 'map'|'explore'|'events'|'saved'|'profile' }) {
-  const item = (href: string, label: string, icon: JSX.Element, id: typeof active) => (
+  const item = (href: string, label: string, icon: ReactNode, id: typeof active) => (
     <Link href={href} className={`flex flex-col items-center gap-1 text-xs ${active===id?'text-white':'text-zinc-400'}`}>
       {icon}
       <span>{label}</span>

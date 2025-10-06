@@ -31,7 +31,7 @@ export default function MapView() {
     const load = () => initMap();
     
     // Check if Google Maps is already loaded
-    if (typeof google !== 'undefined' && google.maps) {
+    if (typeof window !== 'undefined' && (window as any).google?.maps) {
       load();
       return;
     }
@@ -52,13 +52,16 @@ export default function MapView() {
     document.head.appendChild(s);
 
     function initMap() {
+      const google = (window as any).google;
+      if (!google?.maps) return;
+      
       // Use filtered city center, fallback to first event's venue, then default
       const cityCenter = filters.city ? CITY_CENTERS[filters.city] : null;
       const center = cityCenter || events[0]?.venue || DEFAULT_CENTER;
       const map = new google.maps.Map(mapRef.current as HTMLDivElement, { center, zoom: 12, mapId: 'DEMO_MAP_ID' });
       
       // Keep track of currently open InfoWindow
-      let currentInfoWindow: google.maps.InfoWindow | null = null;
+      let currentInfoWindow: any = null;
       
       const markers = events.map((e) => {
         const m = new google.maps.Marker({ position: { lat: e.venue.lat, lng: e.venue.lng }, title: e.title });

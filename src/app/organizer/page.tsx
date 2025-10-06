@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/db';
 import Link from 'next/link';
 
+export const dynamic = 'force-dynamic';
+
 export default async function OrganizerDashboard() {
   const orgs = await prisma.organizer.findMany({ include: { events: true } });
   return (

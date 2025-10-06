@@ -2,6 +2,8 @@
 import { prisma } from '@/lib/db';
 import Link from 'next/link';
 
+export const dynamic = 'force-dynamic';
+
 export default async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const e = await prisma.event.findUnique({ where: { id }, include: { venue: true, organizer: true } });
@@ -20,18 +22,6 @@ export default async function EventDetail({ params }: { params: Promise<{ id: st
         <Link className="underline" href={`/?city=${e.venue.city}`}>Back to Explore</Link>
       </div>
       <p className="leading-relaxed whitespace-pre-wrap">{e.description}</p>
-      <div id="map" className="h-64 w-full rounded-2xl border border-zinc-800" />
-      <script dangerouslySetInnerHTML={{ __html: `
-        (function(){
-          const s=document.createElement('script');
-          s.src='https://maps.googleapis.com/maps/api/js?key=${process.env.GOOGLE_MAPS_API_KEY}&libraries=places';
-          s.onload=function(){
-            const map=new google.maps.Map(document.getElementById('map'),{center:{lat:${e.venue.lat},lng:${e.venue.lng}},zoom:14});
-            new google.maps.Marker({position:{lat:${e.venue.lat},lng:${e.venue.lng}},map});
-          };
-          document.head.appendChild(s);
-        })();
-      ` }} />
     </main>
   );
 }

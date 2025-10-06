@@ -2,7 +2,81 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --token-bg: #0b1020;
+  --token-surface: #11162a;
+  --token-surface-600: #161c35;
+  --token-text: #e6e9f5;
+  --token-muted: #a1a9c6;
+  --token-border: #1f2540;
+  --token-primary: #2563eb;
+  --token-primary-600: #1d4ed8;
+  --token-on-primary: #ffffff;
+}
+
+html,
 body {
-  --tw-ring-offset-shadow: 0 0 #0000;
-  --tw-ring-shadow: 0 0 #0000;
+  background: var(--token-bg);
+  color: var(--token-text);
+}
+
+a {
+  color: inherit;
+}
+
+.border-token-border {
+  border-color: var(--token-border);
+}
+
+.bg-token-bg {
+  background: var(--token-bg);
+}
+
+.bg-token-surface {
+  background: var(--token-surface);
+}
+
+.bg-token-surface-600 {
+  background: var(--token-surface-600);
+}
+
+.text-token-text {
+  color: var(--token-text);
+}
+
+.text-token-muted {
+  color: var(--token-muted);
+}
+
+.bg-token-primary {
+  background: var(--token-primary);
+}
+
+.bg-token-primary-600 {
+  background: var(--token-primary-600);
+}
+
+.text-token-on-primary {
+  color: var(--token-on-primary);
+}
+
+.text-token-primary {
+  color: var(--token-primary);
+}
+
+::selection {
+  background: #2563eb33;
+}
+
+.container {
+  max-width: 80rem;
+  margin: 0 auto;
+}
+
+img {
+  display: block;
+}
+
+.shadow-elev {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }

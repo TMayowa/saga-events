@@ -32,6 +32,7 @@ async function seedCity(city: keyof typeof cities) {
       audience: i%2===0 ? 'All ages' : '18+',
       ticketsUrl: 'https://example.com/tickets',
       popularityScore: Math.floor(Math.random()*100),
+      status: 'published', // Seed events are auto-approved
       organizerId: org.id,
       venueId: v.id
     }});

@@ -5,6 +5,8 @@ import BottomNav from '@/components/BottomNav';
 // Demo user until NextAuth is configured
 const DEMO_USER_EMAIL = 'demo@saga.app';
 
+export const dynamic = 'force-dynamic';
+
 export default async function MyEventsPage() {
   try {
     const user = await prisma.user.findUnique({ where: { email: DEMO_USER_EMAIL } });

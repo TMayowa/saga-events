@@ -1,14 +1,74 @@
 import NextAuth from 'next-auth';
+import Credentials from 'next-auth/providers/credentials';
+import Google from 'next-auth/providers/google';
+import Apple from 'next-auth/providers/apple';
+import Email from 'next-auth/providers/email';
 import GitHub from 'next-auth/providers/github';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import { prisma } from './db';
+import { verifyPassword } from './password';
 
-export const { handlers: { GET, POST }, auth, signIn, signOut } = NextAuth({
+const OAUTH_ONLY = process.env.NEXT_PUBLIC_OAUTH_ONLY === '1';
+
+export const authOptions = {
   adapter: PrismaAdapter(prisma) as any,
-  session: { strategy: 'database' },
+  session: { strategy: 'database' as const },
+  pages: { signIn: '/sign-in' },
+  callbacks: {
+    async session({ session, token, user }: { session: any; token: any; user: any }) {
+      if (session.user) {
+        (session.user as any).role = (user as any).role || 'attendee';
+      }
+      return session;
+    }
+  },
   providers: [
-    ...(process.env.GITHUB_ID ? [GitHub] : []),
-    // Email provider disabled - install nodemailer to enable
-    // ...(process.env.EMAIL_SERVER ? [Email({ server: process.env.EMAIL_SERVER, from: process.env.EMAIL_FROM })] : [])
-  ],
-});
+    ...(!OAUTH_ONLY ? [Credentials({
+      name: 'Credentials',
+      credentials: {
+        username: { label: 'Email or Username', type: 'text' },
+        password: { label: 'Password', type: 'password' }
+      },
+      async authorize(creds) {
+        if (!creds?.username || !creds?.password) return null;
+        const user = await prisma.user.findFirst({
+          where: {
+            OR: [
+              { email: creds.username as string },
+              { name: creds.username as string }
+            ]
+          }
+        });
+        if (!user?.passwordHash) return null;
+        const ok = await verifyPassword(creds.password as string, user.passwordHash);
+        return ok ? {
+          id: user.id,
+          email: user.email ?? undefined,
+          name: user.name ?? undefined,
+          image: user.image ?? undefined,
+          role: user.role
+        } : null;
+      }
+    })] : []),
+    ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? [Google({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!
+    })] : []),
+    ...(process.env.APPLE_CLIENT_ID && process.env.APPLE_CLIENT_SECRET ? [Apple({
+      clientId: process.env.APPLE_CLIENT_ID!,
+      clientSecret: process.env.APPLE_CLIENT_SECRET!
+    })] : []),
+    ...(process.env.GITHUB_ID && process.env.GITHUB_SECRET ? [GitHub({
+      clientId: process.env.GITHUB_ID!,
+      clientSecret: process.env.GITHUB_SECRET!
+    })] : []),
+    ...(process.env.EMAIL_SERVER ? [Email({
+      server: process.env.EMAIL_SERVER,
+      from: process.env.EMAIL_FROM
+    })] : [])
+  ]
+};
+
+const handler = NextAuth(authOptions);
+export { handler as GET, handler as POST };
+export const auth = handler.auth || ((req: any) => handler(req, {}) as any);

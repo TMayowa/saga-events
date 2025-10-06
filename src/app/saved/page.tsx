@@ -3,6 +3,8 @@ import { prisma } from '@/lib/db';
 import BottomNav from '@/components/BottomNav';
 const DEMO_USER_EMAIL = 'demo@saga.app';
 
+export const dynamic = 'force-dynamic';
+
 export default async function SavedPage() {
   const user = await prisma.user.findUnique({ where: { email: DEMO_USER_EMAIL } });
   if (!user) {
