@@ -1,9 +1,11 @@
 'use client';
 import useSWR from 'swr';
 import { useFilters } from '@/store/useFilters';
-import Skeleton from '@/components/ui/Skeleton';
-import EventCardPro from '@/components/cards/EventCardPro';
+import { Skeleton } from '@/components/ui/skeleton';
+import EventCard from '@/components/EventCard';
+import EmptyState from '@/components/ui/empty-state';
 import { toast } from 'sonner';
+import { PartyPopper } from 'lucide-react';
 
 const fetcher = (u: string) => fetch(u).then((r) => r.json());
 
@@ -26,22 +28,32 @@ export default function EventList() {
     // TODO: Implement RSVP API call
   };
 
-  if (isLoading)
+  if (isLoading) {
     return (
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {Array.from({ length: 9 }).map((_, i) => (
-          <Skeleton key={i} className="h-64" />
+          <Skeleton key={i} className="h-96 rounded-xl" />
         ))}
       </div>
     );
+  }
 
   const events = data?.events || [];
-  if (!events.length) return <p className="text-sm text-token-muted">No events match your filters.</p>;
+  
+  if (!events.length) {
+    return (
+      <EmptyState
+        icon={PartyPopper}
+        title="No events found"
+        description="Try adjusting your filters to discover more events"
+      />
+    );
+  }
 
   return (
-    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
       {events.map((e: any) => (
-        <EventCardPro key={e.id} e={e} onSave={handleSave} onRSVP={handleRSVP} />
+        <EventCard key={e.id} event={e} onSave={handleSave} onRSVP={handleRSVP} />
       ))}
     </div>
   );

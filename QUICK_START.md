@@ -35,40 +35,56 @@ npm start
 - `/profile` - User settings
 
 ### Organizer Routes
-- `/organizer` - Organizer dashboard
-- `/organizer/new` - Create new event
+- `/organizers` - Browse and create organizer profiles
+- `/organizer` - Organizer dashboard with event management
+- `/organizer/new` - Create new event (with image upload & category dropdown)
 
 ### Admin Routes
 - `/admin` - Admin moderation dashboard (requires admin role)
 
 ## Features to Test
 
-### 1. Event Discovery
+### 1. Organizer Management (NEW)
+- Navigate to `/organizers` to browse organizer profiles
+- **When logged in**: Click "New Organizer" to create your profile
+- **When not logged in**: See prominent sign-in CTA
+- Auto-generated slugs from organization names
+- View event count per organizer
+
+### 2. Event Creation (IMPROVED)
+- Navigate to `/organizer/new`
+- **Category dropdown**: Select from 10 predefined categories
+- **Image upload**: Click "Upload Image" to add event photos (max 5MB)
+- **Google Places autocomplete**: Search venues (coordinates auto-fill)
+- **Organizer selector**: Choose from your organizer profiles
+- Events now **auto-publish** to Explore immediately
+
+### 3. Event Discovery
 - Navigate to `/explore`
 - Use city dropdown and category filters
 - Try the "Near Me" location button
 - Search for events by name
 - Click "Map View" to see events on map
 
-### 2. Event Cards
+### 4. Event Cards
 - Hover over event cards to see animations
 - Click bookmark icon to save (shows toast)
 - Click calendar icon to RSVP (shows toast)
 - Click card title to view details
 
-### 3. Filters & Search
+### 5. Filters & Search
 - Change city in dropdown
 - Select category filter
 - Toggle "Free only" checkbox
 - Use search bar for event/venue names
 
-### 4. Map View
+### 6. Map View
 - Pan and zoom the map
 - Click markers to see event info
 - Markers cluster when zoomed out
 - Use filters to update map markers
 
-### 5. Responsive Design
+### 7. Responsive Design
 - Resize browser window
 - Check mobile navigation (bottom nav)
 - Test mobile carousel on map page
@@ -151,10 +167,21 @@ npm run prisma:seed
 npm run prisma:generate
 ```
 
+## Recent Improvements
+
+### ✅ Completed Features (Latest)
+1. **Image Upload API** - Events can upload images instead of URLs
+2. **Organizer Management** - Full CRUD for organizer profiles  
+3. **Category Dropdown** - Predefined categories prevent data inconsistency
+4. **Auto-publish Events** - Events appear immediately (moderation can be re-enabled)
+5. **Sign-in CTA** - Prominent call-to-action for non-authenticated users
+6. **Improved Navigation** - Profile accessible via user dropdown (desktop) and tab bar (mobile)
+7. **Status Badges** - Color-coded event statuses on organizer dashboard
+
 ## Performance Tips
 
-1. **Images**: Event images load from URLs - ensure they're optimized
-2. **Google Maps**: API key is required for map functionality
+1. **Images**: Uploaded to `public/uploads/events/` directory
+2. **Google Maps**: API key hardcoded in PlacesAutocomplete for immediate use
 3. **Database**: SQLite is used - consider Postgres for production
 4. **Caching**: Static pages are cached, dynamic pages are server-rendered
 

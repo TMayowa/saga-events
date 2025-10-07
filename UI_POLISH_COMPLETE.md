@@ -145,14 +145,28 @@ Route (app)                            Size   First Load JS
 
 ---
 
+## 🎯 Latest Updates (Jan 2025)
+
+### Recently Completed
+1. ✅ **Image Upload System** - Local file upload with `/api/upload` endpoint
+2. ✅ **Organizer Management** - Full `/organizers` page with CRUD operations
+3. ✅ **Category Validation** - Dropdown with 10 predefined categories
+4. ✅ **Google Places Integration** - Autocomplete with coordinate auto-fill (coordinates hidden when used)
+5. ✅ **Event Auto-publishing** - Events appear immediately in Explore (moderation optional)
+6. ✅ **Sign-in CTA** - Prominent gradient card for non-authenticated users
+7. ✅ **Organizer Dashboard Redesign** - Modern card layout with status badges
+8. ✅ **Profile Navigation** - Added "Organizers" button to profile page
+9. ✅ **Form Improvements** - Proper validation with react-hook-form Controller
+10. ✅ **Import Path Fixes** - All component imports use lowercase (Windows compatibility)
+
 ## 🚀 Next Steps
 
 ### Recommended Enhancements
-1. **Add OG Image**: Create `/public/og.jpg` (1200x630px) for social sharing
-2. **Optimize Images**: Use Next.js `<Image />` component where possible
-3. **Performance**: Run Lighthouse audit and optimize Core Web Vitals
-4. **Testing**: Run Playwright tests to verify functionality
-5. **Type Safety**: Gradually replace `any` types with proper TypeScript types
+1. **Cloud Storage**: Migrate from local uploads to Cloudinary/S3
+2. **Add OG Image**: Create `/public/og.jpg` (1200x630px) for social sharing
+3. **Re-enable Moderation**: Change event status back to 'draft' for admin approval workflow
+4. **Performance**: Run Lighthouse audit and optimize Core Web Vitals
+5. **Testing**: Run Playwright tests to verify functionality
 
 ### To Run the App
 ```bash

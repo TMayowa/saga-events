@@ -1,16 +1,22 @@
 'use client';
-import Container from '@/components/layout/Container';
-import ExploreHeader from '@/components/ExploreHeader';
+import PageShell from '@/components/layout/PageShell';
+import PageHeader from '@/components/layout/PageHeader';
+import FiltersBar from '@/components/FiltersBar';
 import EventList from '@/components/EventList';
+import { Sparkles } from 'lucide-react';
 
 export default function Explore() {
   return (
-    <>
-      <ExploreHeader />
-      <Container className="py-6 space-y-4 min-h-screen">
-        <h1 className="text-2xl font-bold">Explore</h1>
+    <PageShell>
+      <PageHeader
+        title="Explore Events"
+        description="Discover amazing events happening around you"
+      />
+      
+      <div className="space-y-6">
+        <FiltersBar />
         <EventList />
-      </Container>
-    </>
+      </div>
+    </PageShell>
   );
 }

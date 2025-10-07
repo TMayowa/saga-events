@@ -1,3 +1,16 @@
-export default function Skeleton({ className = '' }: any) {
-  return <div className={`animate-pulse rounded-xl bg-white/5 ${className}`} />;
+import { cn } from "@/lib/utils"
+
+function Skeleton({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn("animate-pulse rounded-md bg-white/10", className)}
+      {...props}
+    />
+  )
 }
+
+export { Skeleton }
+export default Skeleton

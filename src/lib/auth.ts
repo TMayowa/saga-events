@@ -12,14 +12,25 @@ const OAUTH_ONLY = process.env.NEXT_PUBLIC_OAUTH_ONLY === '1';
 
 export const authOptions = {
   adapter: PrismaAdapter(prisma) as any,
-  session: { strategy: 'database' as const },
+  session: { strategy: OAUTH_ONLY ? 'database' as const : 'jwt' as const },
   pages: { signIn: '/sign-in' },
   callbacks: {
     async session({ session, token, user }: { session: any; token: any; user: any }) {
       if (session.user) {
-        (session.user as any).role = (user as any).role || 'attendee';
+        // For JWT strategy, use token; for database strategy, use user
+        (session.user as any).role = token?.role || (user as any)?.role || 'attendee';
+        if (token?.sub) {
+          (session.user as any).id = token.sub;
+        }
       }
       return session;
+    },
+    async jwt({ token, user }: { token: any; user: any }) {
+      // Persist the user role to the token after sign-in
+      if (user) {
+        token.role = user.role || 'attendee';
+      }
+      return token;
     }
   },
   providers: [

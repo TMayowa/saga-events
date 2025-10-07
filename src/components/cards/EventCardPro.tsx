@@ -1,8 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 import { motion } from 'framer-motion';
-import Badge from '@/components/ui/Badge';
-import Tip from '@/components/ui/Tooltip';
+import Badge from '@/components/ui/badge';
+import Tip from '@/components/ui/tooltip';
 import { Bookmark, CalendarCheck2 } from 'lucide-react';
 
 export default function EventCardPro({ e, onSave, onRSVP }: any) {

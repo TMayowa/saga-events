@@ -7,9 +7,24 @@ export const EventCreateSchema = z.object({
   description: z.string().min(10),
   startTs: z.string().or(z.date()),
   endTs: z.string().or(z.date()),
-  priceNok: z.number().nonnegative().default(0),
-  isFree: z.boolean().default(false),
-  imageUrls: z.array(z.string().url()).min(1),
+  priceNok: z.union([
+    z.number().nonnegative(),
+    z.string().transform((val) => val === '' ? 0 : parseFloat(val))
+  ]).default(0),
+  isFree: z.union([
+    z.boolean(),
+    z.string().transform((val) => val === 'true' || val === 'on')
+  ]).default(false),
+  imageUrls: z.union([
+    z.array(z.string()).min(1), // Accept any string (URLs or relative paths like /uploads/...)
+    z.array(z.instanceof(File)).min(1)
+  ]).refine((urls) => {
+    // If it's an array of strings, validate they're not empty
+    if (typeof urls[0] === 'string') {
+      return urls.every(url => url.length > 0);
+    }
+    return true;
+  }, { message: 'At least one image is required' }),
   language: z.string().default('English'),
   audience: z.array(z.string()).default([]),
   ticketsUrl: z.union([z.string().url(), z.literal('')]).optional(),

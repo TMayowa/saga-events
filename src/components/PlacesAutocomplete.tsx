@@ -14,6 +14,8 @@ export default function PlacesAutocomplete({ onSelect, initial }: { onSelect: (p
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
+    const apiKey = 'AIzaSyDKuOCLi9M41B_ZDwcafOHHLzZFiDP6woE'; // Hardcoded for now since NEXT_PUBLIC_ vars need rebuild
+    
     const start = () => init();
     
     // Check if Google Maps is already loaded
@@ -33,9 +35,17 @@ export default function PlacesAutocomplete({ onSelect, initial }: { onSelect: (p
     // Load the script
     const s = document.createElement('script');
     s.id = 'gmaps-loader';
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GMAPS_KEY || process.env.GOOGLE_MAPS_API_KEY}&libraries=places`;
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`;
     s.async = true; 
-    s.onload = start; 
+    s.defer = true;
+    s.onload = start;
+    s.onerror = () => {
+      console.error('Failed to load Google Maps API');
+      if (inputRef.current) {
+        inputRef.current.placeholder = 'Google Maps failed to load. Please enter venue details manually.';
+        inputRef.current.disabled = true;
+      }
+    };
     document.head.appendChild(s);
 
     function init() {
@@ -63,6 +73,11 @@ export default function PlacesAutocomplete({ onSelect, initial }: { onSelect: (p
   }, [onSelect]);
 
   return (
-    <input ref={inputRef} defaultValue={initial} placeholder="Search venue or address" className="input" />
+    <input 
+      ref={inputRef} 
+      defaultValue={initial} 
+      placeholder="Search for a venue (e.g., Oslo Concert Hall)" 
+      className="flex h-10 w-full rounded-md border border-white/10 bg-white/5 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    />
   );
 }

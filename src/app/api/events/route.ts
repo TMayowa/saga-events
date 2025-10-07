@@ -53,7 +53,7 @@ export async function POST(req: Request) {
       language: parsed.language,
       audience: parsed.audience.join(','),
       ticketsUrl: parsed.ticketsUrl,
-      status: 'draft', // New events start as draft, need admin approval
+      status: 'published', // Auto-publish for now (can add moderation later)
       organizerId: organizer.id,
       venueId: venue.id
     }});

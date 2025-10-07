@@ -1,8 +1,13 @@
 'use client';
 import { useFilters } from '@/store/useFilters';
 import { categories } from '@/lib/uiData';
-import { Search } from 'lucide-react';
+import { Search, MapPin, Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 
 const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
   Oslo: { lat: 59.9139, lng: 10.7522 },
@@ -79,54 +84,79 @@ export default function FiltersBar() {
   };
 
   return (
-    <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <div className="flex items-center gap-2 rounded-xl border border-zinc-800 px-3 py-2">
-        <Search className="h-4 w-4" />
-        <input
-          placeholder="Search events, venues, organizers"
-          className="bg-transparent outline-none w-64"
+    <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between p-4 rounded-xl bg-white/5 backdrop-blur-sm border border-white/10">
+      {/* Search */}
+      <div className="relative flex-1 max-w-md">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
+        <Input
+          placeholder="Search events, venues, organizers..."
+          className="pl-10"
           value={filters.q}
           onChange={(e) => set({ q: e.target.value })}
         />
       </div>
-      <div className="flex gap-2 flex-wrap">
+
+      {/* Filters */}
+      <div className="flex gap-2 flex-wrap items-center">
+        {/* City Select */}
         <div className="flex gap-2">
-          <select className="rounded-xl border border-zinc-800 px-3 py-2" value={filters.city} onChange={(e) => set({ city: e.target.value })}>
-            {['Oslo','Bergen','Stavanger','Trondheim'].map(c => <option key={c} value={c}>{c}</option>)}
-          </select>
-          <button
+          <Select value={filters.city} onValueChange={(value) => set({ city: value })}>
+            <SelectTrigger className="w-[140px]">
+              <SelectValue placeholder="Select city" />
+            </SelectTrigger>
+            <SelectContent>
+              {['Oslo','Bergen','Stavanger','Trondheim'].map(c => (
+                <SelectItem key={c} value={c}>{c}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {/* Near Me Button */}
+          <Button
+            variant="outline"
+            size="sm"
             onClick={detectLocation}
             disabled={locationStatus === 'loading'}
-            className="rounded-xl border border-zinc-800 px-3 py-2 hover:bg-white/5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-            title="Detect my location"
+            className="gap-2"
           >
             {locationStatus === 'loading' ? (
               <>
-                <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                <span className="text-sm">Detecting...</span>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span className="hidden sm:inline">Detecting...</span>
               </>
             ) : (
               <>
-                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                <span className="text-sm hidden sm:inline">Near Me</span>
+                <MapPin className="h-4 w-4" />
+                <span className="hidden sm:inline">Near Me</span>
               </>
             )}
-          </button>
+          </Button>
         </div>
-        <select className="rounded-xl border border-zinc-800 px-3 py-2" value={filters.category ?? ''} onChange={(e) => set({ category: e.target.value || null })}>
-          <option value="">All categories</option>
-          {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
-        <label className="inline-flex items-center gap-2 rounded-xl border border-zinc-800 px-3 py-2">
-          <input type="checkbox" checked={filters.freeOnly} onChange={(e) => set({ freeOnly: e.target.checked })} />
-          Free only
-        </label>
+
+        {/* Category Select */}
+        <Select value={filters.category ?? 'all'} onValueChange={(value) => set({ category: value === 'all' ? null : value })}>
+          <SelectTrigger className="w-[160px]">
+            <SelectValue placeholder="All categories" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All categories</SelectItem>
+            {categories.map((c) => (
+              <SelectItem key={c} value={c}>{c}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        {/* Free Only Toggle */}
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10">
+          <Switch
+            id="free-only"
+            checked={filters.freeOnly}
+            onCheckedChange={(checked) => set({ freeOnly: checked })}
+          />
+          <Label htmlFor="free-only" className="text-sm cursor-pointer">
+            Free only
+          </Label>
+        </div>
       </div>
     </div>
   );
