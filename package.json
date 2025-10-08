@@ -11,10 +11,13 @@
     "test:ui": "playwright test --ui",
     "prisma:migrate": "prisma migrate dev --name init",
     "prisma:seed": "ts-node --project tsconfig.seed.json prisma/seed.ts",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "seed:admin": "ts-node --project tsconfig.seed.json prisma/seed_admin.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.10.0",
+    "@aws-sdk/client-s3": "^3.906.0",
+    "@aws-sdk/s3-presigned-post": "^3.906.0",
     "@googlemaps/markerclusterer": "^2.6.2",
     "@hookform/resolvers": "^5.2.2",
     "@prisma/client": "^6.16.3",
@@ -28,6 +31,8 @@
     "@radix-ui/react-tabs": "^1.1.13",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@types/nodemailer": "^7.0.2",
+    "@upstash/ratelimit": "^2.0.6",
+    "@upstash/redis": "^1.35.5",
     "bcrypt": "^6.0.0",
     "class-variance-authority": "^0.7.1",
     "cloudinary": "^2.7.0",
