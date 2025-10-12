@@ -19,7 +19,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
 
     // Update event status
-    await prisma.event.update({
+    const updatedEvent = await prisma.event.update({
       where: { id },
       data: {
         status: 'published',
@@ -42,7 +42,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       req,
     });
 
-    return NextResponse.redirect(`${process.env.NEXTAUTH_URL}/admin`);
+    return NextResponse.json({
+      success: true,
+      event: updatedEvent,
+    });
   } catch (error: any) {
     console.error('Error approving event:', error);
     
