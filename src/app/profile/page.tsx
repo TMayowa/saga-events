@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { auth } from '@/lib/auth';
 import PageShell from '@/components/layout/PageShell';
 import PageHeader from '@/components/layout/PageHeader';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -6,9 +8,18 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { User, Sparkles, Settings, LogOut, Building2 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { User, Sparkles, Settings, Shield, Building2 } from 'lucide-react';
 
-export default function ProfilePage() {
+export default async function ProfilePage() {
+  const session = await auth();
+  
+  if (!session?.user?.id) {
+    redirect('/sign-in?next=/profile');
+  }
+  
+  const user = session.user as any;
+  const role = user.role as 'attendee' | 'organizer' | 'admin' | undefined;
   return (
     <PageShell>
       <PageHeader
@@ -18,6 +29,56 @@ export default function ProfilePage() {
       
       <div className="grid md:grid-cols-3 gap-6">
         <div className="md:col-span-2 space-y-6">
+        {/* Role & Access Card */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Shield className="h-5 w-5 text-blue-400" />
+                <CardTitle>Role & Permissions</CardTitle>
+              </div>
+              <CardDescription>Your account access level</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between p-3 bg-white/5 rounded-lg">
+                <div>
+                  <div className="text-sm text-white/60">Current Role</div>
+                  <div className="font-medium">{role ?? 'attendee'}</div>
+                </div>
+                <Badge variant={role === 'admin' ? 'default' : 'secondary'} className="capitalize">
+                  {role ?? 'attendee'}
+                </Badge>
+              </div>
+              
+              {(role === 'admin' || role === 'organizer') && (
+                <div className="space-y-2">
+                  <div className="text-sm font-medium">Quick Actions</div>
+                  <div className="flex flex-wrap gap-2">
+                    {role === 'admin' && (
+                      <>
+                        <Link href="/admin/users">
+                          <Button variant="outline" size="sm">Admin Panel</Button>
+                        </Link>
+                        <Link href="/admin/audit">
+                          <Button variant="outline" size="sm">Audit Logs</Button>
+                        </Link>
+                      </>
+                    )}
+                    {(role === 'organizer' || role === 'admin') && (
+                      <>
+                        <Link href="/organizer/new">
+                          <Button variant="outline" size="sm">Create Event</Button>
+                        </Link>
+                        <Link href="/organizer/team">
+                          <Button variant="outline" size="sm">Team</Button>
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+          
           {/* Organizer Card */}
           <Card>
             <CardHeader>
@@ -95,12 +156,10 @@ export default function ProfilePage() {
             <CardContent className="space-y-4">
               <div className="p-4 rounded-lg bg-white/5">
                 <p className="text-sm text-white/60">Signed in as</p>
-                <p className="font-medium">demo@saga.app</p>
+                <p className="font-medium">{user.name ?? 'User'}</p>
+                <p className="text-sm text-white/60 mt-1">{user.email}</p>
               </div>
               <div className="space-y-2">
-                <Button variant="outline" className="w-full" asChild>
-                  <a href="/api/auth/signin">Sign In</a>
-                </Button>
                 <Button variant="outline" className="w-full text-red-400 hover:text-red-400" asChild>
                   <a href="/api/auth/signout">Sign Out</a>
                 </Button>

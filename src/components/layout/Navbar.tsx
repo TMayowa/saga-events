@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
-import { MapPin, Compass, Calendar, Heart, User, LogOut, Plus } from 'lucide-react';
+import { MapPin, Compass, Calendar, Heart, User, LogOut, Plus, Shield, Users } from 'lucide-react';
 import Container from './Container';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,6 +27,11 @@ export default function Navbar() {
   const pathname = usePathname();
   const { data: session, status } = useSession();
   const isLoading = status === 'loading';
+  
+  // Get user role
+  const userRole = (session?.user as any)?.role as 'attendee' | 'organizer' | 'admin' | undefined;
+  const isAdmin = userRole === 'admin';
+  const isOrganizerOrAdmin = userRole === 'organizer' || userRole === 'admin';
 
   return (
     <header className="sticky top-0 z-40 bg-[#0a0e1f]/80 backdrop-blur-xl border-b border-white/10">
@@ -113,12 +118,63 @@ export default function Navbar() {
                           Profile
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
-                        <Link href="/organizer/new" className="cursor-pointer md:hidden">
-                          <Plus className="w-4 h-4 mr-2" />
-                          Create Event
-                        </Link>
-                      </DropdownMenuItem>
+                      
+                      {/* Admin Links */}
+                      {isAdmin && (
+                        <>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem asChild>
+                            <Link href="/admin/users" className="cursor-pointer">
+                              <Shield className="w-4 h-4 mr-2" />
+                              Admin Panel
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link href="/admin/audit" className="cursor-pointer">
+                              <Calendar className="w-4 h-4 mr-2" />
+                              Audit Logs
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link href="/admin/events" className="cursor-pointer">
+                              <Calendar className="w-4 h-4 mr-2" />
+                              Event Moderation
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link href="/admin/health" className="cursor-pointer">
+                              <Shield className="w-4 h-4 mr-2" />
+                              System Health
+                            </Link>
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                      
+                      {/* Organizer Links */}
+                      {isOrganizerOrAdmin && (
+                        <>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem asChild>
+                            <Link href="/organizer/new" className="cursor-pointer md:hidden">
+                              <Plus className="w-4 h-4 mr-2" />
+                              Create Event
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link href="/organizer/team" className="cursor-pointer">
+                              <Users className="w-4 h-4 mr-2" />
+                              Team Management
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link href="/organizer/events" className="cursor-pointer">
+                              <Calendar className="w-4 h-4 mr-2" />
+                              My Events
+                            </Link>
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                      
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         onClick={() => signOut({ callbackUrl: '/' })}
