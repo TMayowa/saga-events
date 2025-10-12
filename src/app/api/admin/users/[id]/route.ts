@@ -38,6 +38,14 @@ export async function PUT(
       );
     }
 
+    // Prevent admin from demoting themselves
+    if (user.id === admin.id && role !== 'admin') {
+      return NextResponse.json(
+        { error: 'Cannot change your own admin role' },
+        { status: 400 }
+      );
+    }
+
     // Update user role
     const updatedUser = await prisma.user.update({
       where: { id },

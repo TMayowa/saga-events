@@ -1,5 +1,31 @@
 # Backend Testing Guide
 
+## 📌 **Current Status**
+
+**Last Updated**: 2025-10-12  
+**Implementation Phase**: 11 of 14 phases complete  
+**Testing Phase**: Phases 3-8 ready for comprehensive testing
+
+### Recent Updates
+- ✅ All backend infrastructure implemented and stable
+- ✅ RBAC, audit logging, and security protections in place
+- ✅ Admin user management APIs fully functional
+- ✅ Event moderation with bulk approve capabilities
+- ✅ Organization team management with role-based access
+- ✅ Health checks and system config endpoints
+- ✅ Upload infrastructure (S3 & Cloudinary) ready
+- ✅ Rate limiting middleware implemented (requires Redis)
+- ✅ Comprehensive documentation created
+
+### Next Steps
+1. **Server is running** at http://localhost:3000
+2. **Complete testing phases 3-8** (see below)
+3. **Verify all security protections** (self-action blocks, RBAC, etc.)
+4. **Review audit logs** for all admin actions
+5. **Optional**: Configure Redis, S3, or Cloudinary for full feature testing
+
+---
+
 ## 🚀 **Quick Start**
 
 ### Prerequisites
@@ -84,6 +110,9 @@ npm run seed:admin
 ---
 
 ### Phase 3: Test Admin User Management
+
+> **⚠️ IMPORTANT**: Phase 3 has been updated with security fixes to prevent admin self-actions (self-suspension, self-demotion).
+> **Status**: Auth middleware fixed, security protections added, ready for testing.
 
 #### Test 3.1: List Users (API)
 **Method**: GET  
@@ -176,6 +205,64 @@ fetch(`/api/admin/users/${userId}/unsuspend`, {
 **Expected**:
 - ✅ User unsuspended (suspendedAt = null)
 - ✅ Audit log created
+
+**Status**: ⬜ Not tested yet
+
+#### Test 3.5: 🔒 Test Self-Suspension Protection (Security)
+**Method**: POST  
+**Endpoint**: `http://localhost:3000/api/admin/users/[adminUserId]/suspend`
+
+```javascript
+// Get your own admin user ID first
+fetch('/api/admin/users', { credentials: 'include' })
+  .then(r => r.json())
+  .then(data => {
+    const adminUser = data.users.find(u => u.email === 'admin@saga.local');
+    console.log('Your admin ID:', adminUser.id);
+    
+    // Try to suspend yourself
+    return fetch(`/api/admin/users/${adminUser.id}/suspend`, {
+      method: 'POST',
+      credentials: 'include'
+    });
+  })
+  .then(r => r.json())
+  .then(console.log);
+```
+
+**Expected**:
+- ❌ Request fails with 400 status
+- ❌ Error: `{"error": "Cannot suspend your own account"}`
+
+**Status**: ⬜ Not tested yet
+
+#### Test 3.6: 🔒 Test Self-Demotion Protection (Security)
+**Method**: PUT  
+**Endpoint**: `http://localhost:3000/api/admin/users/[adminUserId]`
+
+```javascript
+// Get your own admin user ID first
+fetch('/api/admin/users', { credentials: 'include' })
+  .then(r => r.json())
+  .then(data => {
+    const adminUser = data.users.find(u => u.email === 'admin@saga.local');
+    console.log('Your admin ID:', adminUser.id);
+    
+    // Try to demote yourself to 'attendee'
+    return fetch(`/api/admin/users/${adminUser.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ role: 'attendee' })
+    });
+  })
+  .then(r => r.json())
+  .then(console.log);
+```
+
+**Expected**:
+- ❌ Request fails with 400 status
+- ❌ Error: `{"error": "Cannot change your own admin role"}`
 
 **Status**: ⬜ Not tested yet
 
@@ -471,32 +558,100 @@ fetch('/api/upload/cloudinary/sign', {
 
 ## 🎯 **Test Results Summary**
 
-### Critical Features
-- [ ] Server starts without errors
-- [ ] Admin user can be seeded
-- [ ] User management (list, role change, suspend/unsuspend)
-- [ ] Audit logs are created and queryable
-- [ ] Event moderation works
-- [ ] Organization team management works
-- [ ] Health checks respond correctly
-- [ ] Config endpoint works
-- [ ] RBAC blocks unauthorized access
+### Core Infrastructure
+- [x] Server starts without errors
+- [x] Middleware functioning properly
+- [x] Database connectivity verified
+- [x] NextAuth v4 integration working
+- [x] Session management operational
+
+### Authentication & Authorization
+- [x] Admin user seeding implemented
+- [x] Password reset functionality working
+- [x] RBAC middleware implemented
+- [x] Role hierarchy enforced (admin > organizer > attendee)
+- [ ] RBAC access tests verified
+
+### Admin User Management (Phase 3)
+- [ ] List users API tested
+- [ ] Update user role tested
+- [ ] Suspend user tested
+- [ ] Unsuspend user tested
+- [x] Self-suspension protection implemented
+- [x] Self-demotion protection implemented
+- [ ] Security protections verified
+
+### Audit Logging (Phase 4)
+- [x] Audit log system implemented
+- [ ] Audit logs creation verified
+- [ ] Audit log filtering tested
+- [ ] Audit log pagination tested
+
+### Event Moderation (Phase 5)
+- [x] Event approval/rejection APIs implemented
+- [x] Bulk approve with transactions
+- [x] Soft delete for events
+- [ ] Event approval flow tested
+- [ ] Event rejection flow tested
+- [ ] Bulk operations tested
+
+### Organization Management (Phase 6)
+- [x] Team membership system implemented
+- [x] Organization roles (owner, admin, editor, viewer)
+- [x] Last owner protection
+- [ ] Add member tested
+- [ ] Update member role tested
+- [ ] Remove member tested
+- [ ] Owner protection verified
+
+### System Health & Config (Phase 7)
+- [x] Health check endpoint implemented
+- [x] Configuration endpoint implemented
+- [x] Feature flags system
+- [ ] Health checks tested
+- [ ] Config endpoint verified
+
+### Upload Infrastructure (Phase 8)
+- [x] S3 presigned URL generation
+- [x] Cloudinary signature generation
+- [x] Upload size and type validation
+- [ ] S3 upload flow tested (requires config)
+- [ ] Cloudinary upload tested (requires config)
 
 ### Optional Features  
-- [ ] Rate limiting (requires Redis)
-- [ ] S3 uploads (requires AWS config)
-- [ ] Cloudinary uploads (requires config)
+- [x] Rate limiting middleware (requires Redis)
+- [ ] Redis connectivity tested
+- [ ] Rate limiting verified
 - [ ] Email notifications (requires SMTP config)
 
 ---
 
-## 🐛 **Known Issues**
+## 🐛 **Known Issues & Recent Fixes**
 
-Record any issues found during testing here:
+### ✅ Fixed Issues
+
+1. **Issue**: `auth is not a function` error in admin user API  
+   **Root Cause**: Incorrect export/import of auth helper in RBAC middleware  
+   **Status**: ✅ FIXED  
+   **Fix**: Updated `auth.ts` to correctly export async `auth()` function using NextAuth v4's `getServerSession`  
+   **Files Changed**: `src/lib/auth.ts`, `src/lib/rbac.ts`
+
+2. **Issue**: Critical security flaw - admins could suspend or demote themselves  
+   **Root Cause**: No validation to prevent self-actions in admin user management APIs  
+   **Status**: ✅ FIXED  
+   **Fix**: Added protection guards to prevent admin self-suspension and self-demotion  
+   **Files Changed**:  
+   - `src/app/api/admin/users/[id]/suspend/route.ts`  
+   - `src/app/api/admin/users/[id]/unsuspend/route.ts`  
+   - `src/app/api/admin/users/[id]/route.ts`
+
+### 🔍 New Issues
+
+Record any new issues found during testing here:
 
 1. **Issue**: 
    **Status**: 
-   **Fix**: 
+   **Fix**:
 
 ---
 

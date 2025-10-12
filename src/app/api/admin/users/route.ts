@@ -46,13 +46,6 @@ export async function GET(req: NextRequest) {
         suspendedAt: true,
         createdAt: true,
         updatedAt: true,
-        _count: {
-          select: {
-            organizers: true,
-            saves: true,
-            rsvps: true,
-          },
-        },
       },
     });
 
@@ -67,6 +60,8 @@ export async function GET(req: NextRequest) {
     });
   } catch (error: any) {
     console.error('Error listing users:', error);
+    console.error('Error stack:', error.stack);
+    console.error('Error message:', error.message);
     
     if (error.message === 'Unauthorized' || error.message === 'Insufficient permissions') {
       return NextResponse.json(
@@ -76,7 +71,7 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.json(
-      { error: 'Failed to list users' },
+      { error: 'Failed to list users', details: error.message },
       { status: 500 }
     );
   }

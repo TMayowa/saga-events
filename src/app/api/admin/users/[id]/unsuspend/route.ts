@@ -36,6 +36,14 @@ export async function POST(
       );
     }
 
+    // Prevent admin from unsuspending themselves (should not be needed but for consistency)
+    if (user.id === admin.id) {
+      return NextResponse.json(
+        { error: 'Cannot unsuspend your own account' },
+        { status: 400 }
+      );
+    }
+
     // Unsuspend user
     const updatedUser = await prisma.user.update({
       where: { id },

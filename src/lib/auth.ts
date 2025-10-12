@@ -1,4 +1,5 @@
 import NextAuth from 'next-auth';
+import { getServerSession } from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import Google from 'next-auth/providers/google';
 import Apple from 'next-auth/providers/apple';
@@ -81,5 +82,10 @@ export const authOptions = {
 };
 
 const handler = NextAuth(authOptions);
+
 export { handler as GET, handler as POST };
-export const auth = handler.auth || ((req: any) => handler(req, {}) as any);
+
+// Export auth function for use in API routes and server components
+export async function auth() {
+  return getServerSession(authOptions);
+}

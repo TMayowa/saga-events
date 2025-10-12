@@ -36,6 +36,14 @@ export async function POST(
       );
     }
 
+    // Prevent admin from suspending themselves
+    if (user.id === admin.id) {
+      return NextResponse.json(
+        { error: 'Cannot suspend your own account' },
+        { status: 400 }
+      );
+    }
+
     // Suspend user
     const updatedUser = await prisma.user.update({
       where: { id },
