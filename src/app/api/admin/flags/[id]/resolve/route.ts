@@ -3,16 +3,14 @@ import { prisma } from '@/lib/db';
 import { requireRole } from '@/lib/rbac';
 
 export async function POST(_: Request, { params }: { params: Promise<{ id: string }> }) {
-  const gate = await requireRole('admin');
-  
-  if (!gate.ok) {
-    return NextResponse.json({ error: gate.error }, { status: gate.status });
-  }
-
-  const { id } = await params;
-
   try {
-    await prisma.flag.update({
+    // Check admin permissions
+    await requireRole('admin');
+    
+    const { id } = await params;
+
+    // Update flag status
+    const flag = await prisma.flag.update({
       where: { id },
       data: {
         status: 'resolved',
@@ -20,9 +18,24 @@ export async function POST(_: Request, { params }: { params: Promise<{ id: strin
       },
     });
 
-    return NextResponse.redirect(`${process.env.NEXTAUTH_URL}/admin`);
+    return NextResponse.json({ 
+      success: true, 
+      flag,
+      message: 'Flag resolved successfully' 
+    });
   } catch (error) {
     console.error('Error resolving flag:', error);
+    
+    // Handle RBAC errors
+    if (error instanceof Error) {
+      if (error.message === 'Unauthorized') {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+      if (error.message === 'Insufficient permissions') {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      }
+    }
+    
     return NextResponse.json({ error: 'Failed to resolve flag' }, { status: 500 });
   }
 }

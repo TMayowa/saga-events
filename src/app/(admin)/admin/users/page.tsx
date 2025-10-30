@@ -1,7 +1,7 @@
 import { ensureRole } from "@/lib/role-gate";
 import UsersClient from "./users-client";
-import { PageShell } from "@/components/layout/page-shell";
-import { PageHeader } from "@/components/layout/page-header";
+import PageShell from "@/components/layout/PageShell";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default async function AdminUsersPage() {
   const session = await ensureRole("admin");
@@ -10,7 +10,7 @@ export default async function AdminUsersPage() {
     <PageShell>
       <PageHeader
         title="User Management"
-        subtitle="Manage user roles, permissions, and account status"
+        description="Manage user roles, permissions, and account status"
       />
       <UsersClient adminEmail={(session.user as any).email} />
     </PageShell>

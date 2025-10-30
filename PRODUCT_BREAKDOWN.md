@@ -117,6 +117,18 @@ Maps: Google Maps JavaScript API
 }
 ```
 
+### Backend Infrastructure
+```json
+{
+  "@upstash/redis": "^1.35.5",
+  "@upstash/ratelimit": "^2.0.6",
+  "@aws-sdk/client-s3": "^3.906.0",
+  "@aws-sdk/s3-presigned-post": "^3.906.0",
+  "cloudinary": "^2.7.0",
+  "@tanstack/react-table": "^8.21.3"
+}
+```
+
 ---
 
 ## Database Schema
@@ -131,6 +143,7 @@ model User {
   image         String?
   passwordHash  String?
   role          UserRole @default(attendee)
+  suspendedAt   DateTime?  // NEW: Admin can suspend users
   
   // Relations
   accounts      Account[]
@@ -138,8 +151,10 @@ model User {
   saves         Save[]
   rsvps         RSVP[]
   organizers    Organizer[]
+  memberships   Membership[]  // NEW: Organization team memberships
   resetTokens   PasswordResetToken[]
   flags         Flag[]
+  auditLogs     AuditLog[]    // NEW: Track admin actions
   
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -149,6 +164,14 @@ enum UserRole {
   attendee
   organizer
   admin
+}
+
+enum OrgRole {
+  owner      // Full control, can delete org
+  admin      // Manage members and events
+  editor     // Create and edit events
+  viewer     // Read-only access
+  support    // Handle support requests
 }
 ```
 
@@ -170,6 +193,8 @@ model Event {
   ticketsUrl      String?
   popularityScore Int         @default(0)
   status          EventStatus @default(published)
+  rejectionReason String?     // NEW: Track why event was rejected
+  deletedAt       DateTime?   // NEW: Soft delete support
   
   // Relations
   organizerId     String
@@ -186,6 +211,7 @@ model Event {
   @@index([category])
   @@index([startTs])
   @@index([status])
+  @@index([deletedAt])        // NEW: Index for soft delete queries
 }
 
 enum EventStatus {
@@ -198,14 +224,17 @@ enum EventStatus {
 ### Venue Model
 ```prisma
 model Venue {
-  id      String  @id @default(cuid())
-  name    String
-  address String
-  city    String
-  lat     Float
-  lng     Float
-  images  String
-  events  Event[]
+  id        String  @id @default(cuid())
+  name      String
+  address   String
+  city      String
+  lat       Float
+  lng       Float
+  images    String
+  deletedAt DateTime?  // NEW: Soft delete support
+  events    Event[]
+  
+  @@index([deletedAt])  // NEW: Index for soft delete queries
 }
 ```
 
@@ -219,12 +248,16 @@ model Organizer {
   website      String?
   contactEmail String?
   verified     Boolean  @default(false)
+  deletedAt    DateTime?  // NEW: Soft delete support
   ownerId      String
   owner        User
   events       Event[]
+  memberships  Membership[]  // NEW: Team members
   
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  
+  @@index([deletedAt])  // NEW: Index for soft delete queries
 }
 ```
 
@@ -294,6 +327,55 @@ model PasswordResetToken {
   createdAt DateTime @default(now())
 }
 ```
+
+### Membership Model (NEW)
+```prisma
+model Membership {
+  id           String    @id @default(cuid())
+  userId       String
+  organizerId  String
+  role         OrgRole   @default(editor)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizer    Organizer @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  
+  @@unique([userId, organizerId])
+}
+```
+
+**Key Points**:
+- Multi-user organization teams
+- Role-based access control within organizations
+- Unique constraint: one membership per user per organization
+- Cascade delete when user or organizer is deleted
+
+### AuditLog Model (NEW)
+```prisma
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  actorEmail  String?
+  action      String
+  entityType  String
+  entityId    String
+  metadata    String?
+  ip          String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+  actor       User?    @relation(fields: [actorId], references: [id])
+  
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+```
+
+**Key Points**:
+- Complete audit trail for all admin actions
+- Captures actor, IP, user agent, and metadata
+- System actions can have null actorId
+- Indexed for fast queries by entity and date
+- Actions include: user.role.changed, user.suspended, event.approved, event.rejected, member.added, etc.
 
 ---
 
@@ -550,15 +632,39 @@ DELETE /api/events/[id]         # Delete event
 
 ### Admin Endpoints
 ```
+# User Management
+GET    /api/admin/users                  # List users (paginated, filterable)
+PUT    /api/admin/users/[id]             # Update user role
+POST   /api/admin/users/[id]/suspend     # Suspend user
+POST   /api/admin/users/[id]/unsuspend   # Unsuspend user
+
+# Event Moderation
 POST   /api/admin/events/[id]/approve    # Approve event
 POST   /api/admin/events/[id]/reject     # Reject event
+POST   /api/admin/events/[id]/restore    # Restore soft-deleted event
+POST   /api/admin/events/bulk-approve    # Bulk approve events
+
+# Audit Logs
+GET    /api/admin/audit                  # Query audit logs (filtered, paginated)
+
+# Flags
 POST   /api/admin/flags/[id]/resolve     # Resolve flag
+
+# System Monitoring
+GET    /api/admin/health                 # Deep health check
+GET    /api/admin/config                 # Feature flags and configuration
 ```
 
 ### Organizer Endpoints
 ```
-GET    /api/organizers          # List all organizers
-POST   /api/organizers          # Create organizer (auth required)
+GET    /api/organizers                       # List all organizers
+POST   /api/organizers                       # Create organizer (auth required)
+
+# Organization Team Management
+GET    /api/organizers/[slug]/members        # List team members
+POST   /api/organizers/[slug]/members        # Add member
+PUT    /api/organizers/[slug]/members/[id]   # Update member role
+DELETE /api/organizers/[slug]/members/[id]   # Remove member
 ```
 
 ### User Endpoints
@@ -569,7 +675,9 @@ GET    /api/me/saved            # User's saved events
 
 ### Upload Endpoints
 ```
-POST   /api/upload              # Upload event images
+POST   /api/upload                      # Upload event images (local storage)
+POST   /api/upload/s3/presign           # Generate S3 presigned POST URL
+POST   /api/upload/cloudinary/sign      # Generate Cloudinary signature
 ```
 
 ### RSVP/Save Endpoints

@@ -1,6 +1,6 @@
 import { ensureRole } from "@/lib/role-gate";
-import { PageShell } from "@/components/layout/page-shell";
-import { PageHeader } from "@/components/layout/page-header";
+import PageShell from "@/components/layout/PageShell";
+import PageHeader from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar, Plus } from "lucide-react";
@@ -13,7 +13,7 @@ export default async function OrganizerEventsPage() {
     <PageShell>
       <PageHeader
         title="My Events"
-        subtitle="Manage your organization's events"
+        description="Manage your organization's events"
         action={
           <Button asChild>
             <Link href="/organizer/new">

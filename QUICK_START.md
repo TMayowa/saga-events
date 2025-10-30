@@ -41,6 +41,11 @@ npm start
 
 ### Admin Routes
 - `/admin` - Admin moderation dashboard (requires admin role)
+- `/admin/users` - User management (role updates, suspend/unsuspend)
+- `/admin/events` - Event moderation (approve, reject, bulk operations)
+- `/admin/audit` - Audit log viewer (track all admin actions)
+- `/admin/health` - System health monitoring
+- `/admin/config` - Feature flags and configuration
 
 ## Features to Test
 
@@ -145,6 +150,45 @@ Replace `public/logo.svg` with your own SVG (32x32px recommended)
 ### Modify Layout
 Edit `src/components/layout/Navbar.tsx` to add/remove navigation links
 
+## Environment Variables
+
+### Required (Development)
+```env
+DATABASE_URL="file:./dev.db"
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=change_me_to_random_string
+GOOGLE_MAPS_API_KEY=your_google_maps_key
+NEXT_PUBLIC_GMAPS_KEY=your_google_maps_key
+DEFAULT_ADMIN_EMAIL=admin@saga.local
+NEXT_PUBLIC_OAUTH_ONLY=0
+```
+
+### Optional (Production Features)
+```env
+# Rate Limiting (Upstash Redis)
+UPSTASH_REDIS_REST_URL=https://your-redis.upstash.io
+UPSTASH_REDIS_REST_TOKEN=your_token
+
+# S3 Upload
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=your_key
+AWS_SECRET_ACCESS_KEY=your_secret
+AWS_S3_BUCKET=your-bucket
+
+# Cloudinary Upload
+CLOUDINARY_CLOUD_NAME=your_cloud
+CLOUDINARY_API_KEY=your_key
+CLOUDINARY_API_SECRET=your_secret
+
+# OAuth Providers
+GOOGLE_CLIENT_ID=your_google_client
+GOOGLE_CLIENT_SECRET=your_google_secret
+GITHUB_ID=your_github_id
+GITHUB_SECRET=your_github_secret
+APPLE_CLIENT_ID=your_apple_id
+APPLE_CLIENT_SECRET=your_apple_secret
+```
+
 ## Troubleshooting
 
 ### Build Errors
@@ -170,6 +214,8 @@ npm run prisma:generate
 ## Recent Improvements
 
 ### ✅ Completed Features (Latest)
+
+#### Frontend Features
 1. **Image Upload API** - Events can upload images instead of URLs
 2. **Organizer Management** - Full CRUD for organizer profiles  
 3. **Category Dropdown** - Predefined categories prevent data inconsistency
@@ -177,6 +223,17 @@ npm run prisma:generate
 5. **Sign-in CTA** - Prominent call-to-action for non-authenticated users
 6. **Improved Navigation** - Profile accessible via user dropdown (desktop) and tab bar (mobile)
 7. **Status Badges** - Color-coded event statuses on organizer dashboard
+
+#### Backend Infrastructure (NEW)
+1. **Admin User Management** - Role updates, user suspension with self-action protection
+2. **Audit Logging** - Complete audit trail for all admin and critical actions
+3. **Organization Teams** - Multi-user organization membership with role-based access
+4. **Rate Limiting** - API protection with Upstash Redis (optional)
+5. **Upload Infrastructure** - S3 presigned URLs and Cloudinary signatures
+6. **Health Monitoring** - Deep health checks for DB, Redis, S3, Cloudinary
+7. **Soft Delete** - Restore deleted events, venues, and organizers
+8. **RBAC Security** - Prevent admin self-suspension and self-demotion
+9. **Bulk Operations** - Bulk approve events with transaction support
 
 ## Performance Tips
 

@@ -21,7 +21,7 @@ export const EventCreateSchema = z.object({
   ]).refine((urls) => {
     // If it's an array of strings, validate they're not empty
     if (typeof urls[0] === 'string') {
-      return urls.every(url => url.length > 0);
+      return urls.every((url: unknown) => typeof url === 'string' && url.length > 0);
     }
     return true;
   }, { message: 'At least one image is required' }),

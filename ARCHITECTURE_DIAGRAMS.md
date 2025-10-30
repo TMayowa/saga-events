@@ -57,10 +57,15 @@
 │                                                                     │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐            │
 │  │     Auth     │  │     RBAC     │  │  Validation  │            │
-│  │  (NextAuth)  │  │  (Helpers)   │  │    (Zod)     │            │
+│  │  (NextAuth)  │  │  (Security)  │  │    (Zod)     │            │
 │  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘            │
 │         │                  │                  │                     │
 │         └──────────────────┴──────────────────┘                     │
+│                            │                                         │
+│  ┌──────────────┐  ┌──────▼───────┐  ┌──────────────┐            │
+│  │Rate Limiting │  │ Audit Logger │  │   Upload     │            │
+│  │   (Redis)    │  │  (Tracking)  │  │   Manager    │            │
+│  └──────────────┘  └──────────────┘  └──────────────┘            │
 │                            │                                         │
 │                            ▼                                         │
 │                    Prisma ORM Layer                                 │
@@ -87,13 +92,18 @@
 └────────────────────────────────────────────────────────────────────┘
 
                              │
-┌────────────────────────────▼───────────────────────────────────────┐
+┌───────────────────────────▼───────────────────────────────────────┐
 │                    EXTERNAL SERVICES                                │
 ├────────────────────────────────────────────────────────────────────┤
 │                                                                     │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐            │
 │  │ Google Maps  │  │  Cloudinary  │  │  Email SMTP  │            │
 │  │     API      │  │  (Images)    │  │   Server     │            │
+│  └──────────────┘  └──────────────┘  └──────────────┘            │
+│                                                                     │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐            │
+│  │ Upstash      │  │   AWS S3     │  │   OAuth      │            │
+│  │   Redis      │  │  (Uploads)   │  │  Providers   │            │
 │  └──────────────┘  └──────────────┘  └──────────────┘            │
 │                                                                     │
 └────────────────────────────────────────────────────────────────────┘
@@ -341,7 +351,122 @@ User → Click RSVP Button on Event Card
                              └──► Update UI (Change button state)
 ```
 
-### 7. Map View Flow
+### 7. Admin User Management with Audit Trail (NEW)
+
+```
+Admin → /admin/users
+         │
+         ├──► View User List
+         │     │
+         │     └──► GET /api/admin/users
+         │           │
+         │           ├──► Check RBAC (requireRole('admin'))
+         │           │
+         │           └──► Prisma Query: user.findMany()
+         │                 │
+         │                 └──► Return User List
+         │
+         ├──► Update User Role
+         │     │
+         │     └──► PUT /api/admin/users/[id]
+         │           │
+         │           ├──► Check RBAC (requireRole('admin'))
+         │           │
+         │           ├──► Check Self-Action Protection
+         │           │     │
+         │           │     └──► Prevent admin from changing own role
+         │           │
+         │           ├──► Update User
+         │           │     │
+         │           │     └──► Prisma: user.update()
+         │           │
+         │           └──► Create Audit Log
+         │                 │
+         │                 └──► Prisma: auditLog.create({
+         │                       action: 'user.role.changed',
+         │                       actorId, ip, userAgent,
+         │                       metadata: { oldRole, newRole }
+         │                     })
+         │
+         └──► Suspend User
+               │
+               └──► POST /api/admin/users/[id]/suspend
+                     │
+                     ├──► Check RBAC (requireRole('admin'))
+                     │
+                     ├──► Check Self-Action Protection
+                     │     │
+                     │     └──► Prevent admin from suspending self
+                     │
+                     ├──► Update User
+                     │     │
+                     │     └──► Prisma: user.update({ suspendedAt: now() })
+                     │
+                     └──► Create Audit Log
+                           │
+                           └──► auditLog.create({ action: 'user.suspended' })
+```
+
+### 8. Organization Team Management Flow (NEW)
+
+```
+Organizer → /organizer/team
+              │
+              ├──► List Members
+              │     │
+              │     └──► GET /api/organizers/[slug]/members
+              │           │
+              │           ├──► Check Auth
+              │           │
+              │           ├──► Check Org Permission (owner/admin)
+              │           │
+              │           └──► Prisma Query: membership.findMany()
+              │                 │
+              │                 └──► Return Members List
+              │
+              ├──► Add Member
+              │     │
+              │     └──► POST /api/organizers/[slug]/members
+              │           │
+              │           ├──► Check Auth
+              │           │
+              │           ├──► Check Org Permission (owner/admin)
+              │           │
+              │           ├──► Create Membership
+              │           │     │
+              │           │     └──► Prisma: membership.create({
+              │           │           userId, organizerId, role
+              │           │         })
+              │           │
+              │           └──► Create Audit Log
+              │                 │
+              │                 └──► auditLog.create({
+              │                       action: 'member.added',
+              │                       metadata: { role, email }
+              │                     })
+              │
+              └──► Remove Member
+                    │
+                    └──► DELETE /api/organizers/[slug]/members/[id]
+                          │
+                          ├──► Check Auth
+                          │
+                          ├──► Check Org Permission (owner/admin)
+                          │
+                          ├──► Check Last Owner Protection
+                          │     │
+                          │     └──► Cannot remove last owner
+                          │
+                          ├──► Delete Membership
+                          │     │
+                          │     └──► Prisma: membership.delete()
+                          │
+                          └──► Create Audit Log
+                                │
+                                └──► auditLog.create({ action: 'member.removed' })
+```
+
+### 9. Map View Flow
 
 ```
 User → /map

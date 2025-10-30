@@ -6,8 +6,9 @@ Your Saga Events application has been transformed into a **polished, production-
 
 ---
 
-## 📦 New Dependencies Installed
+## 📦 Dependencies Installed
 
+### Frontend/UI
 - **framer-motion** - Smooth animations and transitions
 - **sonner** - Beautiful toast notifications
 - **clsx & tailwind-merge** - Better className management
@@ -15,6 +16,17 @@ Your Saga Events application has been transformed into a **polished, production-
 - **react-wrap-balancer** - Typography optimization
 - **@radix-ui/react-dialog** - Accessible modal dialogs
 - **@radix-ui/react-tooltip** - Professional tooltips
+- **@radix-ui/react-dropdown-menu** - Dropdown menus
+- **@radix-ui/react-tabs** - Tab components
+- **@radix-ui/react-switch** - Toggle switches
+
+### Backend/Infrastructure
+- **@upstash/redis & @upstash/ratelimit** - Rate limiting with Redis
+- **@aws-sdk/client-s3 & @aws-sdk/s3-presigned-post** - S3 upload support
+- **cloudinary** - Image upload and management
+- **bcrypt** - Password hashing
+- **uuid** - Unique identifier generation
+- **@tanstack/react-table** - Data table component
 
 ---
 
@@ -145,9 +157,60 @@ Route (app)                            Size   First Load JS
 
 ---
 
-## 🎯 Latest Updates (Jan 2025)
+## 🎯 Latest Updates (2025)
 
-### Recently Completed
+### Backend Infrastructure Complete (Latest)
+1. ✅ **Admin User Management System**
+   - List, filter, and paginate users
+   - Update user roles (attendee, organizer, admin)
+   - Suspend/unsuspend users with audit trails
+   - Self-action protection (admins can't suspend or demote themselves)
+
+2. ✅ **Comprehensive Audit Logging**
+   - Track all admin actions (user changes, event moderation, team management)
+   - Capture actor, IP address, user agent, and metadata
+   - Filter logs by action, entity type, actor, date range
+   - Pagination with cursor-based system
+
+3. ✅ **Organization Team Management**
+   - Multi-user organization membership
+   - Role-based access (owner, admin, editor, viewer, support)
+   - Last owner protection (cannot remove last owner)
+   - Full CRUD with audit logging
+
+4. ✅ **Rate Limiting Middleware**
+   - Upstash Redis integration (optional)
+   - Different buckets for API, auth, and password reset
+   - Graceful fallback when Redis unavailable
+   - Configurable limits per endpoint
+
+5. ✅ **Upload Infrastructure**
+   - S3 presigned POST URLs for direct uploads
+   - Cloudinary signature generation
+   - File type and size validation
+   - Support for multiple cloud providers
+
+6. ✅ **System Health & Monitoring**
+   - Deep health checks (database, Redis, S3, Cloudinary)
+   - Configuration endpoint with feature flags
+   - Performance timing for each service
+   - Admin-only access with RBAC
+
+7. ✅ **Soft Delete System**
+   - Events, venues, and organizers with `deletedAt` timestamp
+   - Restore functionality for deleted entities
+   - Query filters to exclude soft-deleted items
+   - Admin can view and restore soft-deleted content
+
+8. ✅ **Enhanced Event Moderation**
+   - Bulk approve with transaction support
+   - Rejection reasons tracked
+   - Restore soft-deleted events
+   - All actions logged to audit trail
+
+### Frontend Features (Jan 2025)
+
+### Frontend Features Completed
 1. ✅ **Image Upload System** - Local file upload with `/api/upload` endpoint
 2. ✅ **Organizer Management** - Full `/organizers` page with CRUD operations
 3. ✅ **Category Validation** - Dropdown with 10 predefined categories

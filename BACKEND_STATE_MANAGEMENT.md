@@ -108,6 +108,7 @@ model User {
   image         String?
   passwordHash  String?
   role          UserRole @default(attendee)
+  suspendedAt   DateTime?  // NEW: Admin can suspend users
   
   // Relations
   accounts      Account[]
@@ -115,8 +116,10 @@ model User {
   saves         Save[]
   rsvps         RSVP[]
   organizers    Organizer[] @relation("OwnerOrganizers")
+  memberships   Membership[]  // NEW: Organization team memberships
   resetTokens   PasswordResetToken[]
   flags         Flag[]    @relation("FlagsByUser")
+  auditLogs     AuditLog[]    // NEW: Track admin actions by this user
   
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -127,13 +130,24 @@ enum UserRole {
   organizer  // Can create events (not enforced, role is informational)
   admin      // Full platform access
 }
+
+enum OrgRole {
+  owner      // Full control, can delete organization
+  admin      // Manage members and events
+  editor     // Create and edit events
+  viewer     // Read-only access
+  support    // Handle support requests
+}
 ```
 
 **Key Points**:
 - `cuid()` generates unique IDs (collision-resistant)
 - `passwordHash` is bcrypt hashed (10 rounds)
 - `role` is informational; actual permissions checked via `requireRole()`
+- `suspendedAt` allows admin to temporarily ban users
 - One user can own multiple organizers
+- NEW: Users can be members of multiple organizations via `memberships`
+- NEW: All admin actions involving this user are tracked in `auditLogs`
 
 #### 2. Organizer Model
 
@@ -1278,6 +1292,161 @@ Session available via useSession()
 
 ---
 
-**Last Updated**: January 7, 2025  
-**Version**: 1.5.0  
-**Status**: ✅ Production Ready
+---
+
+## 🔧 New Backend Infrastructure (2025)
+
+### 1. Admin User Management System
+
+**Location**: `src/app/api/admin/users/`
+
+**Features**:
+- List all users with pagination and filtering
+- Update user roles (attendee, organizer, admin)
+- Suspend/unsuspend users
+- Self-action protection (admins cannot suspend or demote themselves)
+- All actions create audit log entries
+
+**Key Endpoints**:
+```
+GET    /api/admin/users              // List users (paginated)
+PUT    /api/admin/users/[id]         // Update user role
+POST   /api/admin/users/[id]/suspend // Suspend user
+POST   /api/admin/users/[id]/unsuspend // Unsuspend user
+```
+
+**Security**:
+- RBAC check: `requireRole('admin')`
+- Self-action validation prevents admin from:
+  - Suspending their own account
+  - Changing their own admin role
+
+### 2. Comprehensive Audit Logging
+
+**Location**: `src/lib/audit.ts`, `src/app/api/admin/audit/`
+
+**Schema**:
+```prisma
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?  // User who performed action
+  actorEmail  String?  // Email for reference
+  action      String   // e.g., 'user.role.changed'
+  entityType  String   // e.g., 'user', 'event', 'membership'
+  entityId    String   // ID of affected entity
+  metadata    String?  // JSON metadata (old/new values)
+  ip          String?  // IP address
+  userAgent   String?  // Browser/client info
+  createdAt   DateTime @default(now())
+  actor       User?    @relation(fields: [actorId], references: [id])
+}
+```
+
+**Tracked Actions**:
+- `user.role.changed`, `user.suspended`, `user.unsuspended`
+- `event.approved`, `event.rejected`, `event.restored`, `events.bulk.approved`
+- `member.added`, `member.role.updated`, `member.removed`
+
+### 3. Organization Team Management
+
+**Location**: `src/app/api/organizers/[slug]/members/`
+
+**Schema**:
+```prisma
+model Membership {
+  id           String    @id @default(cuid())
+  userId       String
+  organizerId  String
+  role         OrgRole   @default(editor)
+  user         User
+  organizer    Organizer
+  
+  @@unique([userId, organizerId])
+}
+
+enum OrgRole {
+  owner, admin, editor, viewer, support
+}
+```
+
+**Protections**:
+- Cannot remove last owner
+- Only owner/admin can manage members
+- All actions logged to audit trail
+
+### 4. Rate Limiting Middleware
+
+**Location**: `src/middleware.ts`, `src/lib/rate-limit.ts`
+
+**Implementation**:
+- Uses Upstash Redis (optional)
+- Different buckets for API, auth, password reset
+- Graceful fallback when Redis unavailable
+
+**Configuration**:
+```typescript
+api: 100 requests per 15 minutes
+auth: 10 requests per 15 minutes
+passwordReset: 3 requests per 1 hour
+```
+
+### 5. Upload Infrastructure
+
+**S3 Presigned URLs**:
+```
+POST /api/upload/s3/presign
+// Returns presigned POST URL for direct upload
+```
+
+**Cloudinary Signatures**:
+```
+POST /api/upload/cloudinary/sign
+// Returns signature for Cloudinary upload widget
+```
+
+### 6. Health Monitoring
+
+**Deep Health Checks**:
+```
+GET /api/admin/health
+// Checks: Database, Redis, S3, Cloudinary
+// Returns status and timing for each service
+```
+
+**Feature Flags**:
+```
+GET /api/admin/config
+// Returns enabled features and environment config
+```
+
+### 7. Soft Delete System
+
+**Models**: Event, Venue, Organizer all have `deletedAt` field
+
+**Restore**:
+```
+POST /api/admin/events/[id]/restore
+// Sets deletedAt to null, creates audit log
+```
+
+### 8. Enhanced Event Moderation
+
+**Bulk Approve**:
+```
+POST /api/admin/events/bulk-approve
+{ ids: ["event1", "event2"] }
+// Uses Prisma transactions
+```
+
+**Rejection Reasons**:
+```
+POST /api/admin/events/[id]/reject
+{ reason: "Violates guidelines" }
+// Stores in event.rejectionReason
+```
+
+---
+
+**Last Updated**: October 30, 2025   
+**Version**: 2.0.0   
+**Status**: ✅ Production Ready with Admin Infrastructure

@@ -275,7 +275,9 @@ export default function OrganizersPage() {
                         <div className="flex items-center gap-2">
                           <CardTitle>{org.name}</CardTitle>
                           {org.verified && (
-                            <CheckCircle2 className="w-5 h-5 text-blue-400" title="Verified organizer" />
+                            <span title="Verified organizer">
+                              <CheckCircle2 className="w-5 h-5 text-blue-400" />
+                            </span>
                           )}
                         </div>
                         <CardDescription className="mt-1">
@@ -320,7 +322,7 @@ export default function OrganizersPage() {
                         )}
                       </div>
 
-                      {session?.user?.id === org.owner.id && (
+                      {session?.user && (session.user as any).id === org.owner.id && (
                         <div className="pt-2 border-t border-white/10">
                           <Link href="/organizer/new">
                             <Button variant="outline" size="sm" className="gap-2">

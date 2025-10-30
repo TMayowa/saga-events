@@ -35,7 +35,7 @@ export default function CreateEventPage() {
   const [loadingOrganizers, setLoadingOrganizers] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
-  const { register, control, setValue, getValues, watch, handleSubmit, formState: { errors, isSubmitting } } = useForm({ 
+  const { register, control, setValue, getValues, watch, handleSubmit, formState: { errors, isSubmitting } } = useForm<any>({ 
     mode: 'onBlur', // Validate on blur
     defaultValues: {
       isFree: false,
@@ -65,11 +65,11 @@ export default function CreateEventPage() {
   };
 
   const onSelectPlace = (p: any) => {
-    setValue('venue.name', p.name, { shouldValidate: true });
-    setValue('venue.address', p.address, { shouldValidate: true });
-    setValue('venue.city', p.city || '');
-    setValue('venue.lat', p.lat, { shouldValidate: true });
-    setValue('venue.lng', p.lng, { shouldValidate: true });
+    setValue('venue.name' as any, p.name, { shouldValidate: true });
+    setValue('venue.address' as any, p.address, { shouldValidate: true });
+    setValue('venue.city' as any, p.city || '');
+    setValue('venue.lat' as any, p.lat, { shouldValidate: true });
+    setValue('venue.lng' as any, p.lng, { shouldValidate: true });
     setHasUsedAutocomplete(true);
   };
 
@@ -109,7 +109,7 @@ export default function CreateEventPage() {
       // Convert relative path to full URL for display
       const fullUrl = url.startsWith('http') ? url : `${window.location.origin}${url}`;
       setUploadedImageUrl(url); // Keep relative path
-      setValue('imageUrls', [url], { shouldValidate: true }); // Set as array
+      setValue('imageUrls' as any, [url], { shouldValidate: true }); // Set as array
     } catch (error) {
       console.error('Upload error:', error);
       alert('Failed to upload image: ' + (error instanceof Error ? error.message : 'Unknown error'));
@@ -120,7 +120,7 @@ export default function CreateEventPage() {
 
   const removeImage = () => {
     setUploadedImageUrl('');
-    setValue('imageUrls', [], { shouldValidate: true }); // Clear array
+    setValue('imageUrls' as any, [], { shouldValidate: true }); // Clear array
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -129,7 +129,7 @@ export default function CreateEventPage() {
   const onSubmit = async () => {
     try {
       // Use getValues() to safely get form values without DOM references
-      const formValues = getValues();
+      const formValues = getValues() as any;
       
       // Log raw form values for debugging (but not for JSON stringification)
       console.log('Raw form values type check:', {

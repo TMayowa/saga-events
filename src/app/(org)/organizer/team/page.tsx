@@ -1,7 +1,7 @@
 import { ensureRole } from "@/lib/role-gate";
 import TeamClient from "./team-client";
-import { PageShell } from "@/components/layout/page-shell";
-import { PageHeader } from "@/components/layout/page-header";
+import PageShell from "@/components/layout/PageShell";
+import PageHeader from "@/components/layout/PageHeader";
 
 export default async function TeamPage() {
   await ensureRole("organizer");
@@ -10,7 +10,7 @@ export default async function TeamPage() {
     <PageShell>
       <PageHeader
         title="Team Management"
-        subtitle="Manage your organization's team members and permissions"
+        description="Manage your organization's team members and permissions"
       />
       <TeamClient />
     </PageShell>
