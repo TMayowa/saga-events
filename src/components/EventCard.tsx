@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
+import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Calendar, MapPin, Users, Bookmark, Heart, DollarSign } from 'lucide-react';
@@ -27,9 +28,16 @@ export default function EventCard({
   isRSVPed = false,
   className 
 }: EventCardProps) {
-  const imageUrl = typeof event.imageUrls === 'string' 
-    ? event.imageUrls.split(',')[0] 
-    : event.imageUrls?.[0] || '/placeholder-event.jpg';
+  const [imgSrc, setImgSrc] = React.useState<string>(() => {
+    return typeof event.imageUrls === 'string' 
+      ? event.imageUrls.split(',')[0] 
+      : event.imageUrls?.[0] || 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800';
+  });
+  
+  const handleImageError = () => {
+    // Fallback to a reliable generic event image
+    setImgSrc('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800');
+  };
 
   const startDate = new Date(event.startTs);
   const attendeeCount = event.attendeeCount || 0;
@@ -47,9 +55,10 @@ export default function EventCard({
         <Link href={`/event/${event.id}`}>
           <div className="relative h-48 w-full overflow-hidden bg-white/5">
             <img 
-              src={imageUrl} 
+              src={imgSrc} 
               alt={event.title} 
-              className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300" 
+              className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+              onError={handleImageError}
             />
             {/* Overlay gradient */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />

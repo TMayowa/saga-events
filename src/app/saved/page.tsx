@@ -6,12 +6,35 @@ import EventCard from '@/components/EventCard';
 import { Bookmark, LogIn } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 
-const DEMO_USER_EMAIL = 'demo@saga.app';
 export const dynamic = 'force-dynamic';
 
 export default async function SavedPage() {
-  const user = await prisma.user.findUnique({ where: { email: DEMO_USER_EMAIL } });
+  const session = await getServerSession(authOptions);
+  
+  if (!session?.user?.id) {
+    return (
+      <PageShell>
+        <PageHeader
+          title="Saved Events"
+          description="Your bookmarked events"
+        />
+        <EmptyState
+          icon={LogIn}
+          title="Sign in required"
+          description="Please sign in to see your saved events"
+          action={{
+            label: 'Sign In',
+            href: '/api/auth/signin'
+          }}
+        />
+      </PageShell>
+    );
+  }
+  
+  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
   
   if (!user) {
     return (

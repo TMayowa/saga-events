@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Load Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #111;
+            color: white;
+        }
+        .test-card {
+            background: #222;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        img {
+            max-width: 400px;
+            height: 200px;
+            object-fit: cover;
+            border: 2px solid #444;
+            border-radius: 4px;
+        }
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+        .info { color: #60a5fa; }
+    </style>
+</head>
+<body>
+    <h1>🖼️ Image Loading Test</h1>
+    <p class="info">Testing if external images load correctly...</p>
+
+    <div id="tests"></div>
+
+    <script>
+        const testUrls = [
+            {
+                name: 'Picsum (Seed Data)',
+                url: 'https://picsum.photos/seed/Oslo-0/1200/700'
+            },
+            {
+                name: 'Unsplash (Imported Events)',
+                url: 'https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?w=800'
+            },
+            {
+                name: 'Placeholder (Fallback)',
+                url: 'https://via.placeholder.com/800x600?text=Event+Image'
+            }
+        ];
+
+        const testsDiv = document.getElementById('tests');
+
+        testUrls.forEach(test => {
+            const card = document.createElement('div');
+            card.className = 'test-card';
+
+            const title = document.createElement('h2');
+            title.textContent = test.name;
+            card.appendChild(title);
+
+            const urlP = document.createElement('p');
+            urlP.textContent = test.url;
+            urlP.style.fontSize = '12px';
+            urlP.style.color = '#888';
+            urlP.style.wordBreak = 'break-all';
+            card.appendChild(urlP);
+
+            const statusP = document.createElement('p');
+            statusP.textContent = '⏳ Loading...';
+            card.appendChild(statusP);
+
+            const img = document.createElement('img');
+            img.src = test.url;
+            img.alt = test.name;
+
+            img.onload = () => {
+                statusP.textContent = '✅ Loaded successfully!';
+                statusP.className = 'success';
+                console.log(`✅ ${test.name} loaded`);
+            };
+
+            img.onerror = (e) => {
+                statusP.textContent = `❌ Failed to load`;
+                statusP.className = 'error';
+                console.error(`❌ ${test.name} failed:`, e);
+            };
+
+            card.appendChild(img);
+            testsDiv.appendChild(card);
+        });
+
+        console.log('Test page loaded. Check above for results.');
+    </script>
+</body>
+</html>

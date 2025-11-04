@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Event Images</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #1a1a1a; color: white; }
+        .card { background: #2a2a2a; padding: 15px; margin: 10px 0; border-radius: 8px; }
+        img { max-width: 400px; height: 200px; object-fit: cover; border-radius: 4px; }
+        .error { color: #ff5555; }
+        .success { color: #50fa7b; }
+    </style>
+</head>
+<body>
+    <h1>🖼️ Event Image Loading Test</h1>
+    <div id="results"></div>
+
+    <script>
+        const testImages = [
+            'https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?w=800',
+            'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
+            'https://picsum.photos/seed/Oslo-0/1200/700'
+        ];
+
+        const resultsDiv = document.getElementById('results');
+
+        testImages.forEach((url, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            const title = document.createElement('h3');
+            title.textContent = `Test Image ${index + 1}`;
+            card.appendChild(title);
+
+            const urlText = document.createElement('p');
+            urlText.textContent = url;
+            urlText.style.fontSize = '12px';
+            urlText.style.color = '#888';
+            card.appendChild(urlText);
+
+            const img = document.createElement('img');
+            img.src = url;
+            
+            const status = document.createElement('p');
+            
+            img.onload = () => {
+                status.textContent = '✅ Loaded successfully';
+                status.className = 'success';
+            };
+            
+            img.onerror = () => {
+                status.textContent = '❌ Failed to load';
+                status.className = 'error';
+            };
+            
+            card.appendChild(img);
+            card.appendChild(status);
+            resultsDiv.appendChild(card);
+        });
+    </script>
+</body>
+</html>

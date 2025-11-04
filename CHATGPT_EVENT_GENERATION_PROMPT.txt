@@ -1,0 +1,120 @@
+Generate exactly 200 realistic Norwegian events for November 1 - December 31, 2025.
+
+STRICT REQUIREMENTS:
+
+1. OUTPUT FORMAT: Pure JSON only, no markdown, no explanations. Start with { and end with }
+
+2. DISTRIBUTION (50 events per city):
+   Oslo: 50 events
+   Bergen: 50 events
+   Trondheim: 50 events
+   Stavanger: 50 events
+
+3. CATEGORY DISTRIBUTION PER CITY:
+   - Music & Concerts: 10-12 events
+   - Arts & Culture: 8-10 events
+   - Nightlife: 6-8 events
+   - Food & Drink: 6-8 events
+   - Sports & Fitness: 4-6 events
+   - Tech & Startups: 4-6 events
+   - Language Exchange: 3-5 events
+   - Family: 3-5 events
+   - Education: 2-4 events
+   - Outdoors: 2-4 events
+
+4. EVENT TYPES TO INCLUDE (Norwegian student/city calendar style):
+   - Weekly staples: Quiz nights, language cafés, yoga classes, board game nights
+   - Student events: Study marathons, exam prep, book clubs, coding meetups
+   - Christmas/Winter: Julemarked, pepperkake workshops, Lucia concerts (Dec 13), gløgg tastings, advent events
+   - Cultural: Film screenings, art exhibitions, poetry readings, museum late nights
+   - Nightlife: DJ sets, vinyl nights, salsa socials, club theme nights
+   - Sports: Indoor climbing, futsal leagues, winter running groups, fitness classes
+   - Food: Tasting menus, cooking classes, coffee cupping, julebord dinners
+   - Tech: Hackathons, paper reading groups, startup clinics, coding workshops
+   - Outdoor: Winter walks, lantern evenings, urban photo walks
+   - Family: Christmas crafts, story hours, children's workshops
+
+5. REALISTIC NORWEGIAN DETAILS:
+   - Use Norwegian words naturally: julemarked, pepperkakehus, språkkafé, julebord, gløgg, lussekatter
+   - Reference real venue types: Studentersamfundet, kulturhus, bibliotek, folkets hus, domkirke
+   - Timing: Most events 17:00-22:00 weeknights; nightlife 20:00-02:00 Fri/Sat; family 10:00-15:00 weekends
+   - Prices: 0-100 NOK (student/library), 150-300 NOK (workshops/classes), 300-700 NOK (concerts/dinners)
+   - Language: Mix of Norwegian, English, and "Norwegian,English" for student/international events
+   - Audience: Students, Adults, Families, All ages, International, Children (be specific)
+   - Keep Dec 24-26 very light (only church concerts or special dinners)
+   - Add more events Dec 1-22 and Dec 27-31 ("romjul" period)
+
+6. EXACT JSON STRUCTURE (each event must have ALL these fields):
+
+{
+  "events": [
+    {
+      "title": "Event name in Norwegian or English",
+      "category": "One of: Music & Concerts, Tech & Startups, Sports & Fitness, Arts & Culture, Food & Drink, Language Exchange, Outdoors, Family, Nightlife, Education",
+      "description": "100-250 words describing the event. Include what, when, who it's for, what to bring, practical details. Make it sound authentic and local.",
+      "startDate": "2025-11-DD or 2025-12-DD",
+      "startTime": "HH:MM in 24-hour format",
+      "endDate": "2025-11-DD or 2025-12-DD (same day unless multi-day)",
+      "endTime": "HH:MM (must be after startTime)",
+      "venueName": "Specific venue name",
+      "venueAddress": "Full address with postal code, Norway",
+      "city": "Oslo or Bergen or Trondheim or Stavanger",
+      "latitude": 58.0-71.0 (number, not string),
+      "longitude": 5.0-31.0 (number, not string),
+      "priceNOK": 0-2000 (number, not string),
+      "isFree": true if priceNOK is 0, false otherwise,
+      "imageUrl": "",
+      "ticketsUrl": "",
+      "language": "Norwegian or English or Norwegian,English or Norwegian,English,Spanish etc",
+      "audience": "Students, Adults, Families, Children, All ages, International, Professionals (pick appropriate)",
+      "tags": "4-8 comma-separated relevant tags",
+      "organizerName": "Organization or venue name",
+      "organizerBio": "One sentence about the organizer",
+      "organizerWebsite": "",
+      "organizerEmail": ""
+    }
+  ]
+}
+
+7. IMPORTANT RULES:
+   - Leave imageUrl, ticketsUrl, organizerWebsite, and organizerEmail as EMPTY STRINGS ""
+   - All dates between 2025-11-01 and 2025-12-31
+   - Spread events across different days (don't cluster all on Fridays)
+   - Vary times realistically
+   - Use realistic Norwegian venue names and addresses
+   - Coordinates must be accurate for the city (use approximate city center if unsure)
+   - Description must be 100-250 words
+   - Each event must be unique (no duplicates)
+   - Mix of free and paid events
+   - Mix of daytime, evening, and night events
+
+8. OSLO COORDINATES: ~59.91 N, 10.75 E
+   BERGEN COORDINATES: ~60.39 N, 5.32 E
+   TRONDHEIM COORDINATES: ~63.43 N, 10.39 E
+   STAVANGER COORDINATES: ~58.97 N, 5.73 E
+
+9. SAMPLE EVENT TITLES (create your own unique ones):
+   - "Torsdagsquiz: Film og Musikk"
+   - "Nybegynner Yoga: Vinterserien"
+   - "Språkkafé: Norsk for Beginners"
+   - "Vinyl Fredag: 90-talls Hiphop"
+   - "Pepperkakehus-verksted for Barn"
+   - "AI Reading Group: Computer Vision"
+   - "Juleølsmaking: Norske Mikrobryggerier"
+   - "Lucia-konsert i Domkirken"
+   - "Startup Clinic: Pitch Practice"
+   - "Adventslysvandring"
+   - "Brettspillkveld: Strategi og Sosialt"
+   - "Eksamensmaraton med Pomodoro"
+   - "Afrobeat Night: DJ Set"
+   - "Nordic Noir Film Screening"
+   - "Julebord Tasting Menu"
+
+Remember: 
+- Output ONLY valid JSON
+- NO markdown formatting (no ```json)
+- Exactly 200 events
+- 50 per city
+- All fields required
+- Empty strings for imageUrl, ticketsUrl, organizerWebsite, organizerEmail
+- Make it feel authentic like real Norwegian student/city event calendars

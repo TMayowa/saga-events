@@ -114,6 +114,9 @@ export default async function ProfilePage() {
               <CardDescription>Customize your experience</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              <Link href="/settings">
+                <Button variant="outline" className="w-full">View All Settings</Button>
+              </Link>
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <Label htmlFor="location">Location Permission</Label>

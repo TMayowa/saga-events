@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
-import { MapPin, Compass, Calendar, Heart, User, LogOut, Plus, Shield, Users } from 'lucide-react';
+import { MapPin, Compass, Calendar, Heart, User, LogOut, Plus, Shield, Users, Settings } from 'lucide-react';
 import Container from './Container';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,8 +16,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
+import { Sparkles } from 'lucide-react';
+
 const navItems = [
   { href: '/map', label: 'Map', icon: MapPin },
+  { href: '/ai', label: 'AI Assistant', icon: Sparkles },
   { href: '/explore', label: 'Explore', icon: Compass },
   { href: '/events', label: 'My Events', icon: Calendar },
   { href: '/saved', label: 'Saved', icon: Heart },
@@ -116,6 +119,12 @@ export default function Navbar() {
                         <Link href="/profile" className="cursor-pointer">
                           <User className="w-4 h-4 mr-2" />
                           Profile
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/settings" className="cursor-pointer">
+                          <Settings className="w-4 h-4 mr-2" />
+                          Settings
                         </Link>
                       </DropdownMenuItem>
                       

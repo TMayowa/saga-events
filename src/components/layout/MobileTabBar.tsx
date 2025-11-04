@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { MapPin, Compass, Calendar, Heart, User } from 'lucide-react';
+import { MapPin, Compass, Calendar, Heart, User, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const tabs = [
   { href: '/map', label: 'Map', icon: MapPin },
+  { href: '/ai', label: 'AI', icon: Sparkles },
   { href: '/explore', label: 'Explore', icon: Compass },
-  { href: '/events', label: 'Events', icon: Calendar },
   { href: '/saved', label: 'Saved', icon: Heart },
   { href: '/profile', label: 'Profile', icon: User },
 ];
